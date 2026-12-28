@@ -212,6 +212,9 @@ def calcAltDevs(d, fname, altFileSuffix, altTimeOffset, altDateTimeFormat, index
     fname = fname_head + altFileSuffix + fname_ext
     #Load alt data
     d_alt = loadData(fname, ts=indexCol, nan_vals=inputNans, headerRow=0, skippedRows=[], dtFormat=altDateTimeFormat)
+    if d_alt is None:
+        return None
+
     #Remove any remaining records with duplicate timestamps
     checkDups(d_alt, dupPref=dupTSPref, cols=indexCol)
 
@@ -433,7 +436,8 @@ if __name__ == "__main__":
 
         if opts["Level 1"]["altCheckEnable"]:
             d_dev = calcAltDevs(d, fname, **opts["Level 1"], **opts["Input"])
-            saveOutput(d_dev, opts["Output"]["outputPath"], fname, "_Level1_dev", outputNans=opts["Output"]["outputNans"], index=False)
+            if d_dev is not None:
+                saveOutput(d_dev, opts["Output"]["outputPath"], fname, "_Level1_dev", outputNans=opts["Output"]["outputNans"], index=False)
             #devMask = createDevMask(d_dev, opts["Level 1"]["devThreshold"], sourceChars)
         else:
             d_dev = None
